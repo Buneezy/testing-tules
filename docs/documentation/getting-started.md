@@ -5,109 +5,134 @@ excerpt: >-
   in a jiffy!
 hidden: false
 ---
-# Welcome to ReadMe
+EP3 emits metrics that are exposed in the standard [Prometheus](https://prometheus.io/docs/introduction/overview/) format via `/metrics` endpoints. These metrics allow Platform Operators to monitor the state and behavior of EP3 components, helping them understand system performance, identify bottlenecks, detect failures early, and ensure production readiness.
 
-Welcome to your new developer hub—AI-powered, Git-backed, and built to help your docs evolve with your product.
+## Viewing Metrics
 
-You’re looking at a starter page we included to help you get started. Feel free to treat this as your first doc by hitting **Edit** at the top to make it your own, or delete it to start fresh.
+EP3 supports Prometheus-compatible metric scraping. You can verify that metrics are being scraped correctly by checking the Prometheus 'targets' page, which shows all discovered services and their scrape status. Most users will scrape metrics into a Prometheus instance and view them via [Grafana](https://grafana.com/)  dashboards or custom queries.
 
-***
+### Default Metrics Endpoint
 
-## ✍️ Write Docs with Components & Guides
+Each EP3 component exposes metrics at endpoints called `/metrics`.
 
-Start by creating <Anchor label="**Guides**" target="_blank" href="https://docs.readme.com/main/docs/creating-and-managing-guides">**Guides**</Anchor> - your API's instruction manual where you can walk users through key concepts, tutorials, or best practices.
+EP3 components take advantage of the default `prometheus-community/prometheus` Helm Chart configuration. By adding standard annotations to the Kubernetes `Service` that targets the pod exposing `/metrics`, Prometheus will automatically discover and scrape it without any custom scrape configuration.
 
-With ReadMe's MDX editor, you can combine Markdown and custom JSX components like `<Card>`, `<Tab>`, and `<Accordion>` for richer content and better structure.
+This means that if you want to keep things simple, you just need to use the `prometheus-community/prometheus` Helm Chart that supports scraping Kilkenny(and others) metrics out of the box. We recommend deploying the chart version `14.6.0`:
 
-You can even [build your own custom **Components**](/docs/getting-started#/settings/custom-components/start) to reuse across your docs.
+```
+  - name: prometheus
+    installed: true
+    chart: prometheus-community/prometheus
+    version: 27.31.0
+    values:
+      - prometheus.yaml
+```
 
-<Cards columns={3}>
-  <Card title="Explore the Component Marketplace" href="https://github.com/readmeio/marketplace/tree/main/components" icon="fa-store" target="_blank">
-    Drop in and customize components.
-  </Card>
+#### Example Config
 
-  <Card title="MDX (Markdown + JSX)" href="https://docs.readme.com/main/docs/mdx" icon="fa-code">
-    Learn more about MDX to build interactive components.
-  </Card>
+For example, when you deploy Redpanda, it is configured by default to emit metrics but it is not configured for Prometheus to discover it. You can add annotations to the Redpanda Service for Prometheus to start scraping metrics from it. To add those annotations, just add this block to your Redpanda `values.yaml` file:
 
-  <Card title="Custom MDX Components" href="https://docs.readme.com/main/docs/building-custom-mdx-components" icon="fa-wrench">
-    Build your own components to reuse anywhere.
-  </Card>
-</Cards>
+```yaml
+service:
+  internal:
+    annotations:
+      prometheus.io/scrape: "true"
+      prometheus.io/port: "9644"
+      prometheus.io/path: "/public_metrics"
+```
 
-Looking for a branded entry point? Enable a **<Anchor label="Landing Page" target="_blank" href="https://docs.readme.com/main/docs/landing-page">Landing Page</Anchor>** to welcome your developers and direct them to key docs.
+After applying this change, you should be able to query redpanda metrics from Prometheus and from Grafana.
 
-***
+## EP3 Metrics
 
-## 🤖 Add AI to Your Dev Hub
+EP3 services use gRPC for internal communication, and the Prometheus client library can be configured to automatically emit gRPC-related metrics.
 
-AI is built into ReadMe to help you and your users move faster. Slide the panel open by hitting **:sparkles:AI** in your top navigation bar.
+For example, `grpc_client_*` metrics track outgoing gRPC requests made by a service to other services. These metrics help monitor request volumes, error rates, and latencies for internal service-to-service communication.
 
-* **AI Agent**\
-  Our built-in AI agent is your sidekick for drafting documentation, translating pages, and applying style guides.
+In addition to these auto-generated metrics, EP3 services also expose custom application-level metrics that provide insight into domain-specific behaviors such as order flow, session state, and protocol-specific message handling.
 
-* **MCP Server**\
-  Generate an **MCP** server to convert your API documentation into a structured resource that AI assistants can understand and interact with programmatically.
+<br />
 
-* **AI-Powered Search**\
-  Enable AI Search to help developers ask questions about your product and instantly receive an answer.
+<style>
+  {`
+                      /* CSS to ensure the table fits within the normal page width */
+                      .wide-table-container {
+                        /* Removed: overflow-x: auto */
+                        /* Removed: margin-left: -20px; */
+                        /* Removed: margin-right: -20px; */
+                        /* Resetting any possible inherited issues */
+                        width: 125%; 
+                        padding: 0;
+                        margin-right: 300px;
+                      }
 
-* **Open in Other AI Services**\
-  Let your developers open your docs in tools like ChatGPT, Claude, or other LLMs, using context from your API and `llms.txt` configuration.
+                      .custom-wide-table {
+                        /* Set width to 100% to fit the parent container */
+                        width: 120%; 
+                        border-collapse: collapse; 
+                        /* Setting table-layout to fixed helps ensure columns divide available space evenly */
+                        table-layout: fixed; 
+                      }
 
-***
+                      /* Basic styling for the table cells and headers */
+                      .custom-wide-table th, 
+                      .custom-wide-table td {
+                        border: 1px solid #ccc;
+                        padding: 10px;
+                        text-align: left;
+                        /* Use word-wrap to prevent wide content from causing horizontal overflow */
+                        word-wrap: break-word; 
+                      }
 
-## 🌿 Edit, Preview, and Publish in Branches
+                      .custom-wide-table th {
+                        background-color: #f2f2f2;
+                      }
+                      `}
+</style>
 
-<Anchor label="Branches" target="_blank" href="https://docs.readme.com/main/docs/branches">Branches</Anchor> bring Git-style workflows to your documentation process. Use them to:
+<div className="wide-table-container">
+  <table className="custom-wide-table">
+    | Metric Name                                        | Type                | Description                                                                      | Services                                                                                                                                                                                   | Example Use Case                                                                              |
+    | -------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------- |
+    | matchingengine\_errors                             | Counter             | Count of requests resulting in errors                                            | matchingengine                                                                                                                                                                             | Track the health of the matching engine. Determine if there are a higher frequency of errors. |
+    | matchingengine\_requests\_seconds\_bucket          | Histogram (buckets) | Histogram of request latencies (seconds)                                         | matchingengine                                                                                                                                                                             | Track performance of the system, specifically latency.                                        |
+    | matchingengine\_requests\_seconds\_sum             | Histogram (sum)     | Sum of observed request durations (seconds)                                      | matchingengine                                                                                                                                                                             | Track performance of the system, specifically latency.                                        |
+    | matchingengine\_requests\_seconds\_count           | Histogram (count)   | Count of observed request durations                                              | matchingengine                                                                                                                                                                             | Track performance of the system, specifically latency.                                        |
+    | matchingengine\_book\_open\_order\_count           | Gauge               | Number of open orders per book                                                   | matchingengine                                                                                                                                                                             | Track liquidity across the platform.                                                          |
+    | matchingengine\_book\_order\_latency\_microseconds | Gauge               | Latency from gateway to match engine in microseconds                             | matchingengine                                                                                                                                                                             | Track the health of the matching engine.                                                      |
+    | tradesserver\_errors                               | Counter             | Count of events resulting in errors                                              | tradesserver                                                                                                                                                                               | Track the health of the system. Determine the error percentage of all requests.               |
+    | tradesserver\_events\_seconds\_bucket              | histogram (buckets) | Histogram of event latencies (seconds)                                           | tradesserver                                                                                                                                                                               | Track performance of the system, specifically latency.                                        |
+    | tradesserver\_events\_seconds\_sum                 | Histogram (sum)     | Sum of observed event durations (seconds)                                        | tradesserver                                                                                                                                                                               | Track performance of the system, specifically latency.                                        |
+    | tradesserver\_events\_seconds\_count               | Histogram (count)   | Count of observed event durations                                                | tradesserver                                                                                                                                                                               | Determine latency of the Trades Server                                                        |
+    | raise\_alert                                       | Gauge               | Unix timestamp of the most recent alert raised (one sample per unique label set) | alertserver                                                                                                                                                                                | Support for [Prometheus Alert Manager.](https://connamara-ep3.readme.io/docs/ep3-alerts#/)    |
+    | grpc\_server\_started\_total                       | Counter             | Total number of RPCs started on the server                                       | admin-gateway, api-gateway, hedger, instruments, position, alertserver, basic-auth, firms, matchingengine, ordermanager, positionrisk, quotes, settlement, token, trades, banking, netting | Determine the load of the service (eg. requests/second)                                       |
+    | grpc\_server\_handled\_total                       | Counter             | Total number of RPCs completed on the server, regardless of success or failure   | admin-gateway, api-gateway, hedger, instruments, position, alertserver, basic-auth, firms, matchingengine, ordermanager, positionrisk, quotes, settlement, token, trades, banking, netting | Determine the error rate, and error percentage per service.                                   |
+    | grpc\_server\_msg\_received\_total                 | Counter             | Total number of RPC stream messages received on the server                       | admin-gateway, api-gateway, hedger, instruments, position, alertserver, basic-auth, firms, matchingengine, ordermanager, positionrisk, quotes, settlement, token, trades, banking, netting | Determine most requested service to determine if scaling the service will be beneficial       |
+    | grpc\_server\_msg\_sent\_total                     | Counter             | Total number of gRPC stream messages sent by the server                          | admin-gateway, api-gateway, hedger, instruments, position, alertserver, basic-auth, firms, matchingengine, ordermanager, positionrisk, quotes, settlement, token, trades, banking, netting | Determine average stream size of messaged handled                                             |
+    | grpc\_server\_handling\_seconds                    | Histogram           | Histogram of response latency (seconds) of gRPC handled by the server            | admin-gateway, api-gateway, hedger, instruments, position, alertserver, basic-auth, firms, matchingengine, ordermanager, positionrisk, quotes, settlement, token, trades, banking, netting | Determine percentage of slow unary queries per service                                        |
+  </table>
+</div>
 
-* Draft changes across multiple pages without publishing immediately
-* Review and preview updates before they go live
-* Share edits with teammates for feedback
-* Safely iterate without disrupting your production docs
+## EP3 FIX Gateways Metrics
 
-You can create a branch directly from the Versions & Branches menu, save edits into a new branch, or sync with GitHub and automatically reflect branches across both platforms.
+| Metric Name                         | Type                | Description                                               | Use Cases                                                                                     |
+| ----------------------------------- | ------------------- | --------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
+| grpc_client_handling_seconds_bucket | Histogram (buckets) | Histogram of gRPC client request latencies (seconds)      | Determine slow performing clients. Displays latencies for every client.                       |
+| grpc_client_handling_seconds_sum    | Histogram (sum)     | Total sum of gRPC client request durations (seconds)      | Determine average handling time per client.                                                   |
+| grpc_client_handling_seconds_count  | Histogram (count)   | Total number of gRPC client requests recorded for latency | Determine health of each client. Track percentage of slow or failed unary queries per client. |
 
-Once you're ready, merge the branch back into a live version. Enterprise plans can control who has merge access, and you’ll always get a conflict check before merging.
+## Dashboards
 
-***
+<br />
 
-## 🔁 Sync with Git
+Default Grafana dashboards are provided for multiple EP3 services, including but not limited to the FIX gateways. These dashboards are deployed automatically into the cluster as ConfigMaps and include panels for:
 
-Whether you write docs in ReadMe's editor or your local dev environment, ReadMe fits into your workflow:
+* Session up/down status
+* Message throughput (sent/received)
+* Order and cancel activity
+* Fill quantities and prices
+* Reject/cancel-reject activity
 
-* **[Bi-Directional Sync with GitHub](https://docs.readme.com/main/docs/bi-directional-sync)**\
-  Connect a GitHub repo to your project and work in branches. Changes in Git or ReadMe will stay in sync—perfect for staging and code review workflows.
+## Disabling Metrics
 
-* **Sync Your OpenAPI Files**\
-  Use [`rdme`](https://docs.readme.com/docs/rdme#upload) or the ReadMe API to push your OpenAPI spec and keep your API Reference up to date automatically.
-
-***
-
-## 👀 Understand Your Developers
-
-Want to know how developers are actually using your API and docs?
-
-* **<Anchor label="My Developers" target="_blank" href="https://docs.readme.com/main/docs/developer-dashboard">My Developers</Anchor>** gives you real-time visibility into who is visiting your docs, what endpoints they’re using, and where they’re getting stuck.
-* Segment usage by key users or cohorts to monitor engagement and spot issues before they turn into support tickets.
-* To set up My Developers, you'll first authenticate logged-in users with the <Anchor label="Personalized Docs Webhook" target="_blank" href="https://docs.readme.com/main/docs/personalized-docs-webhook">Personalized Docs Webhook</Anchor>, then integrate the [Metrics SDK](https://docs.readme.com/main/docs/sending-api-logs) to send API logs to ReadMe.
-
-***
-
-## 🚀 Next Steps
-
-* Start writing: create your first Guide or sync in your OAS file.
-* [Connect GitHub for bi-directional sync](/docs/getting-started#/settings/git-connection/github).
-* Set up your <Anchor label="MCP server" target="_blank" href="https://docs.readme.com/main/docs/mcp-servers">MCP server</Anchor>.
-* Visit **My Developers** in the top navigation bar to start understanding your audience.
-
-***
-
-<Callout icon="💼" theme="default">
-  Need support for multiple products, advanced permissions, or deeper customization?\
-  Our enterprise features are built for teams managing business-critical APIs at scale. [Let's talk.](mailto:growth@readme.io)
-</Callout>
-
-## 💬 Need Help?
-
-Our team is here to support you. If you get stuck, [email us](mailto:support@readme.io) or open the Intercom widget on any page to chat with someone from our team. We've also got a <Anchor label="Slack community" target="_blank" href="https://readme.com/slack">Slack community</Anchor> if you want to say hi to the team and connect with other ReadMe users!
+Metrics are always exposed by default and cannot be disabled. If needed, you can prevent Prometheus from scraping a gateway by adjusting the Prometheus scrape config or using annotation rules.
