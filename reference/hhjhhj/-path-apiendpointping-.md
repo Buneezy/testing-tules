@@ -1,5 +1,5 @@
 ---
-title: '<!-- Path: /api/endpoint/ping -->'
+title: titi
 deprecated: false
 hidden: false
 metadata:
