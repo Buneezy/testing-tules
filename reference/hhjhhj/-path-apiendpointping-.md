@@ -1,6 +1,6 @@
 ---
 title: titi
-excerpt: '<!-- Path: /api/endpoint/ping -->'
+excerpt: ​{/* Comment */}
 deprecated: false
 hidden: false
 metadata:
