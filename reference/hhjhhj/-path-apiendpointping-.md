@@ -1,5 +1,6 @@
 ---
 title: titi
+excerpt: '<!-- Path: /api/endpoint/ping -->'
 deprecated: false
 hidden: false
 metadata:
