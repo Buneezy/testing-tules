@@ -1,0 +1,9 @@
+- get_me
+- get_users
+- post_users
+- get_users_id
+- patch_users_id
+- get_organizations
+- post_organizations
+- get_organizations_id
+- patch_organizations_id

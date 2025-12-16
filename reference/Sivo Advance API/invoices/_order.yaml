@@ -1,0 +1,15 @@
+- get_sellers_seller_id_invoices
+- post_sellers_seller_id_invoices
+- get_sellers_seller_id_invoices_id
+- patch_sellers_seller_id_invoices_id
+- delete_sellers_seller_id_invoices_id
+- get_sellers_seller_id_invoices_invoice_id_invoice-items
+- post_sellers_seller_id_invoices_invoice_id_invoice-items
+- get_sellers_seller_id_invoices_invoice_id_invoice-items_id
+- patch_sellers_seller_id_invoices_invoice_id_invoice-items_id
+- delete_sellers_seller_id_invoices_invoice_id_invoice-items_id
+- get_sellers_seller_id_invoices_id_terms
+- post_sellers_seller_id_invoices_id_terms_generate
+- post_sellers_seller_id_invoices_id_terms_accept
+- get_sellers_seller_id_invoices_id_terms_balances
+- get_sellers_seller_id_invoices_id_terms_transactions

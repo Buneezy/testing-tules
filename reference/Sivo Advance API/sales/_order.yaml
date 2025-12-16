@@ -1,0 +1,9 @@
+- get_sellers_seller_id_sale-transactions
+- post_sellers_seller_id_sale-transactions
+- get_sellers_seller_id_sale-transactions_id
+- patch_sellers_seller_id_sale-transactions_id
+- post_sellers_seller_id_sale-transactions_id_pledge
+- get_sellers_id_beneficiary
+- get_sellers_id_terms_inputs
+- get_sellers_id_terms_balances
+- get_sellers_id_terms_transactions

@@ -1,0 +1,13 @@
+- get_oauth_authorize
+- post_oauth_authorize
+- get_oauth_authorize_id
+- get_oauth_register
+- post_oauth_register
+- get_oauth_register_id
+- patch_oauth_register_id
+- delete_oauth_register_id
+- post_oauth_register_id_reset-secret
+- get_oauth_token
+- post_oauth_token
+- get_oauth_token_id
+- delete_oauth_token_id

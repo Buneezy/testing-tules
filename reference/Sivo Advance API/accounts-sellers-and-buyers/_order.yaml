@@ -1,0 +1,5 @@
+- get_accounts
+- post_accounts
+- get_accounts_id
+- patch_accounts_id
+- delete_accounts_id
