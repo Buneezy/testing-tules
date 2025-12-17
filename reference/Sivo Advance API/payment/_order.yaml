@@ -1,5 +1,4 @@
 - get_payments-beneficiaries
-- post_payments-beneficiaries
 - get_payments-beneficiaries-id
 - patch_payments-beneficiaries-id
 - delete_payments-beneficiaries-id
