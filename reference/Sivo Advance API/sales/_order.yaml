@@ -6,3 +6,4 @@
 - get_sellers_id_terms_inputs
 - get_sellers_id_terms_balances
 - get_sellers_id_terms_transactions
+- get_sellers_id_beneficiary
