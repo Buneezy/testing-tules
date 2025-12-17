@@ -9837,6 +9837,155 @@ paths:
                 required:
                   - data
                 description: List of items
+    post:
+      summary: 🙈 Create a beneficiary
+      tags:
+        - Payment
+      parameters:
+        - schema:
+            type: string
+            description: >-
+              A unique key per operation, could be V4 UUID or other high‑entropy
+              random string. Keys can be up to 255 characters.
+            example: 978771af-77de-4e24-ba39-f602502ceb78
+          required: false
+          description: >-
+            A unique key per operation, could be V4 UUID or other high‑entropy
+            random string. Keys can be up to 255 characters.
+          name: IdempotencyKey
+          in: header
+      requestBody:
+        description: Create a payment
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - allOf:
+                    - $ref: '#/components/schemas/Local'
+                    - type: object
+                      properties:
+                        nickname:
+                          type: string
+                          minLength: 1
+                          description: Non-empty text string
+                        transfer_reason:
+                          type: string
+                          minLength: 1
+                          description: Non-empty text string
+                    - $ref: '#/components/schemas/Local_'
+                - allOf:
+                    - $ref: '#/components/schemas/Swift'
+                    - type: object
+                      properties:
+                        nickname:
+                          type: string
+                          minLength: 1
+                          description: Non-empty text string
+                        transfer_reason:
+                          type: string
+                          minLength: 1
+                          description: Non-empty text string
+                    - $ref: '#/components/schemas/Swift_'
+                - allOf:
+                    - $ref: '#/components/schemas/Local'
+                    - $ref: '#/components/schemas/Swift'
+                    - type: object
+                      properties:
+                        nickname:
+                          type: string
+                          minLength: 1
+                          description: Non-empty text string
+                        transfer_reason:
+                          type: string
+                          minLength: 1
+                          description: Non-empty text string
+                    - $ref: '#/components/schemas/LocalSwift_'
+                - allOf:
+                    - $ref: '#/components/schemas/AirwallexPay'
+                    - type: object
+                      properties:
+                        nickname:
+                          type: string
+                          minLength: 1
+                          description: Non-empty text string
+                        transfer_reason:
+                          type: string
+                          minLength: 1
+                          description: Non-empty text string
+                    - $ref: '#/components/schemas/AirwallexPay_'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - oneOf:
+                      - allOf:
+                          - $ref: '#/components/schemas/Local'
+                          - type: object
+                            properties:
+                              nickname:
+                                type: string
+                                minLength: 1
+                                description: Non-empty text string
+                              transfer_reason:
+                                type: string
+                                minLength: 1
+                                description: Non-empty text string
+                          - $ref: '#/components/schemas/Local_'
+                      - allOf:
+                          - $ref: '#/components/schemas/Swift'
+                          - type: object
+                            properties:
+                              nickname:
+                                type: string
+                                minLength: 1
+                                description: Non-empty text string
+                              transfer_reason:
+                                type: string
+                                minLength: 1
+                                description: Non-empty text string
+                          - $ref: '#/components/schemas/Swift_'
+                      - allOf:
+                          - $ref: '#/components/schemas/Local'
+                          - $ref: '#/components/schemas/Swift'
+                          - type: object
+                            properties:
+                              nickname:
+                                type: string
+                                minLength: 1
+                                description: Non-empty text string
+                              transfer_reason:
+                                type: string
+                                minLength: 1
+                                description: Non-empty text string
+                          - $ref: '#/components/schemas/LocalSwift_'
+                      - allOf:
+                          - $ref: '#/components/schemas/AirwallexPay'
+                          - type: object
+                            properties:
+                              nickname:
+                                type: string
+                                minLength: 1
+                                description: Non-empty text string
+                              transfer_reason:
+                                type: string
+                                minLength: 1
+                                description: Non-empty text string
+                          - $ref: '#/components/schemas/AirwallexPay_'
+                  - type: object
+                    properties:
+                      id:
+                        oneOf:
+                          - type: string
+                            format: uuid
+                          - type: string
+                            format: uuid
+                        description: UUID v4 or v7
+                        example: 550e8400-e29b-41d4-a716-446655440000
+                    required:
+                      - id
   /payments/beneficiaries/{id}:
     get:
       summary: 🙈 Retrieve a beneficiary
