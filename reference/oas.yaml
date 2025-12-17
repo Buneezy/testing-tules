@@ -177,26 +177,7 @@ paths:
         content:
           application/json:
             schema: {}
-  /sellers/{id}/beneficiary:
-    get:
-      tags:
-        - Sales
-      summary: Get seller beneficiary
-      operationId: get_sellers_id_beneficiary
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Successful operation
-          content:
-            application/json:
-              schema:
-                $ref: >-
-                  #/components/schemas/core.airwallex.beneficiary.index.ToProps-alias-988944130-1203-1385-988944130-0-1681-alias-988944130-1385-1494-988944130-0-1681-
+  /sellers/{id}/beneficiary: {}
   /sellers/{id}/terms/inputs:
     get:
       tags:
