@@ -1,2 +1,11 @@
-- get_payments_deposit-accounts
-- post_simulate_deposit
+- get_payments-beneficiaries
+- post_payments-beneficiaries
+- get_payments-beneficiaries-id
+- patch_payments-beneficiaries-id
+- delete_payments-beneficiaries-id
+- post_payments-proxy-beneficiaries
+- get_payments-deposit-accounts
+- get_payments-transfers-id
+- post_payments-transfers
+- post_payments-proxy-transfers
+- post_simulate-deposit
