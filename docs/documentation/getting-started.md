@@ -3,7 +3,9 @@ title: lol1
 excerpt: >-
   This page will help you get started with repro-test. You'll be up and running
   in a jiffy!
-hidden: false
+hidden: true
+link:
+  url: https://dash.readme.com/
 ---
 EP3 emits metrics that are exposed in the standard [Prometheus](https://prometheus.io/docs/introduction/overview/) format via `/metrics` endpoints. These metrics allow Platform Operators to monitor the state and behavior of EP3 components, helping them understand system performance, identify bottlenecks, detect failures early, and ensure production readiness.
 
